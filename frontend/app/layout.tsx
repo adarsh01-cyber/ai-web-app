@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AI Nexus - Futuristic AI Hub",
-  description: "Image blueprint conversion, voice assistant, AI chatbot with TTS",
+  title: "AURA — Living Digital Presence",
+  description: "A persistent digital presence with identity, memory, emotion, voice, and visual representation.",
 };
 
 export default function RootLayout({

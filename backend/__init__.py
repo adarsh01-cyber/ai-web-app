@@ -1,1 +1,1 @@
-# AI Nexus module
+"""AURA — Living Digital Presence AI Backend."""

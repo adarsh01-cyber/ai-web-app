@@ -1,9 +1,11 @@
 # Python
 __pycache__/
 *.pyc
+*.pyo
 
 # Virtual environment
 .venv/
+venv/
 
 # Environment variables (IMPORTANT)
 .env
@@ -17,3 +19,12 @@ build/
 # OS files
 .DS_Store
 Thumbs.db
+
+# AURA data (user-specific, do not commit)
+backend/data/personas/*.png
+backend/data/voices/*.wav
+backend/data/memory/*.json
+backend/data/personas/profiles.json
+backend/data/voices/profiles.json
+backend/data/consents.json
+backend/data/videos/

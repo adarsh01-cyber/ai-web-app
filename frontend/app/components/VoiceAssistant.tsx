@@ -1,20 +1,27 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Mic, MicOff, Volume2, Loader2, Globe, AlertCircle } from "lucide-react";
+import { Mic, MicOff, Volume2, Loader2, Globe, AlertCircle, Heart } from "lucide-react";
 
 interface Message {
   role: "user" | "assistant";
   content: string;
   language: string;
+  emotion?: string;
 }
 
-export default function VoiceAssistant() {
+interface VoiceAssistantProps {
+  sessionId: string;
+}
+
+export default function VoiceAssistant({ sessionId }: VoiceAssistantProps) {
   const [isRecording, setIsRecording] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [detectedLanguage, setDetectedLanguage] = useState("");
+  const [detectedEmotion, setDetectedEmotion] = useState("");
   const [error, setError] = useState("");
+  const [listeningState, setListeningState] = useState<"idle" | "listening" | "processing">("idle");
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -30,6 +37,7 @@ export default function VoiceAssistant() {
   const startRecording = async () => {
     try {
       setError("");
+      setListeningState("listening");
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mediaRecorder = new MediaRecorder(stream, { mimeType: "audio/webm" });
       mediaRecorderRef.current = mediaRecorder;
@@ -43,7 +51,9 @@ export default function VoiceAssistant() {
 
       mediaRecorder.onstop = async () => {
         const audioBlob = new Blob(audioChunksRef.current, { type: "audio/webm" });
+        setListeningState("processing");
         await processVoiceInput(audioBlob);
+        setListeningState("idle");
         stream.getTracks().forEach((track) => track.stop());
       };
 
@@ -51,6 +61,7 @@ export default function VoiceAssistant() {
       setIsRecording(true);
     } catch (err: any) {
       setError("Microphone access denied. Please allow microphone permissions.");
+      setListeningState("idle");
     }
   };
 
@@ -80,14 +91,19 @@ export default function VoiceAssistant() {
       const data = await response.json();
 
       setDetectedLanguage(data.language || "en");
+      setDetectedEmotion(data.emotion || "neutral");
 
       const userMessage: Message = {
         role: "user",
         content: data.transcription,
         language: data.language || "en",
+        emotion: data.emotion,
       };
 
       setMessages((prev) => [...prev, userMessage]);
+
+      // Natural pause before responding
+      await new Promise((resolve) => setTimeout(resolve, 400 + Math.random() * 400));
 
       // Get AI response
       const chatResponse = await fetch("/api/chat", {
@@ -95,8 +111,8 @@ export default function VoiceAssistant() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: data.transcription,
+          session_id: sessionId,
           language: data.language || "en",
-          history: messages,
         }),
       });
 
@@ -110,12 +126,18 @@ export default function VoiceAssistant() {
         role: "assistant",
         content: chatData.response,
         language: data.language || "en",
+        emotion: chatData.emotion,
       };
 
       setMessages((prev) => [...prev, assistantMessage]);
 
-      // Play TTS
-      await playTTS(chatData.response, data.language || "en");
+      // Play TTS with emotion
+      if (chatData.audio_url) {
+        const audio = new Audio(chatData.audio_url);
+        await audio.play().catch(() => {});
+      } else {
+        await playTTS(chatData.response, data.language || "en");
+      }
     } catch (err: any) {
       setError(err.message || "Failed to process voice input");
     } finally {
@@ -159,54 +181,101 @@ export default function VoiceAssistant() {
             Voice Assistant
           </h2>
           <p className="text-gray-400 text-sm">
-            Speak in Hindi or English — AI will detect language and respond with voice
+            Speak in Hindi or English — AURA detects language, emotion, and responds with voice
           </p>
         </div>
 
-        {/* Language Indicator */}
-        {detectedLanguage && (
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <Globe className="w-4 h-4 text-neon-pink" />
-            <span className="text-sm text-neon-pink">
-              Detected: {detectedLanguage === "hi" ? "Hindi" : "English"}
-            </span>
-          </div>
-        )}
-
-        {/* Messages */}
-        <div className="bg-[#0a0a0f] rounded-xl border border-gray-800 min-h-[300px] max-h-[400px] overflow-y-auto p-4 mb-6 space-y-4">
-          {messages.length === 0 && (
-            <div className="text-center py-12">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-neon-pink/10 flex items-center justify-center">
-                <Mic className="w-8 h-8 text-neon-pink/50" />
-              </div>
-              <p className="text-gray-500 text-sm">
-                Tap the microphone and speak in Hindi or English
-              </p>
+        {/* Status Indicators */}
+        <div className="flex items-center justify-center gap-4 mb-4">
+          {detectedLanguage && (
+            <div className="flex items-center gap-2 bg-black/30 rounded-full px-3 py-1">
+              <Globe className="w-3 h-3 text-neon-pink" />
+              <span className="text-xs text-gray-400">
+                {detectedLanguage === "hi" ? "Hindi" : "English"}
+              </span>
             </div>
           )}
+          {detectedEmotion && (
+            <div className="flex items-center gap-2 bg-black/30 rounded-full px-3 py-1">
+              <Heart className="w-3 h-3 text-neon-pink" />
+              <span className="text-xs text-gray-400">{detectedEmotion}</span>
+            </div>
+          )}
+        </div>
 
-          {messages.map((msg, index) => (
+        {/* Microphone Button with States */}
+        <div className="flex justify-center mb-8">
+          <button
+            onClick={isRecording ? stopRecording : startRecording}
+            disabled={isProcessing}
+            className={`relative w-24 h-24 rounded-full flex items-center justify-center transition-all duration-300 ${
+              isRecording
+                ? "bg-red-500/20 border-2 border-red-500 scale-110"
+                : isProcessing
+                ? "bg-neon-pink/10 border-2 border-neon-pink/30"
+                : "bg-neon-pink/10 border-2 border-neon-pink/30 hover:bg-neon-pink/20 hover:scale-105"
+            }`}
+          >
+            {/* Listening animation rings */}
+            {isRecording && (
+              <>
+                <div className="absolute inset-0 rounded-full border-2 border-red-500/30 animate-ping" />
+                <div className="absolute inset-[-8px] rounded-full border border-red-500/20 animate-pulse" />
+              </>
+            )}
+
+            {/* Processing spinner */}
+            {isProcessing && (
+              <div className="absolute inset-0 rounded-full border-2 border-neon-pink/30 border-t-neon-pink animate-spin" />
+            )}
+
+            {isRecording ? (
+              <MicOff className="w-10 h-10 text-red-500" />
+            ) : isProcessing ? (
+              <Loader2 className="w-10 h-10 text-neon-pink animate-spin" />
+            ) : (
+              <Mic className="w-10 h-10 text-neon-pink" />
+            )}
+          </button>
+        </div>
+
+        <p className="text-center text-xs text-gray-500 mb-6">
+          {isRecording
+            ? "Listening... Click to stop"
+            : isProcessing
+            ? "AURA is processing your voice..."
+            : "Click microphone to speak"}
+        </p>
+
+        {/* Messages */}
+        <div className="max-h-[300px] overflow-y-auto space-y-3 bg-[#0a0a0f] rounded-xl border border-gray-800 p-4">
+          {messages.length === 0 && (
+            <p className="text-center text-gray-600 text-sm py-8">
+              Voice conversations will appear here
+            </p>
+          )}
+
+          {messages.map((msg, i) => (
             <div
-              key={index}
+              key={i}
               className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
             >
               <div
-                className={`max-w-[80%] rounded-xl px-4 py-3 ${
+                className={`max-w-[85%] rounded-xl px-4 py-3 ${
                   msg.role === "user"
-                    ? "bg-neon-pink/10 border border-neon-pink/30 text-pink-100"
-                    : "bg-neon-blue/10 border border-neon-blue/30 text-blue-100"
+                    ? "bg-neon-pink/10 border border-neon-pink/30"
+                    : "bg-gray-800/50 border border-gray-700"
                 }`}
               >
-                <div className="flex items-start gap-2">
-                  <span className="text-xs opacity-60 mt-0.5">
-                    {msg.role === "user" ? "You" : "AI"}
-                  </span>
-                  <p className="text-sm leading-relaxed">{msg.content}</p>
+                <p className="text-sm text-gray-200">{msg.content}</p>
+                <div className="flex items-center gap-2 mt-1">
+                  {msg.emotion && (
+                    <span className="text-xs text-gray-500">{msg.emotion}</span>
+                  )}
                   {msg.role === "assistant" && (
                     <button
                       onClick={() => speakMessage(msg.content, msg.language)}
-                      className="mt-0.5 p-1 hover:bg-neon-blue/20 rounded text-neon-blue transition-colors"
+                      className="text-gray-500 hover:text-neon-pink transition-colors"
                     >
                       <Volume2 className="w-3 h-3" />
                     </button>
@@ -215,53 +284,13 @@ export default function VoiceAssistant() {
               </div>
             </div>
           ))}
-
-          {isProcessing && (
-            <div className="flex justify-start">
-              <div className="bg-neon-blue/10 border border-neon-blue/30 rounded-xl px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <Loader2 className="w-4 h-4 text-neon-blue animate-spin" />
-                  <span className="text-sm text-blue-200">Processing...</span>
-                </div>
-              </div>
-            </div>
-          )}
-
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Recording Button */}
-        <div className="flex justify-center">
-          <button
-            onClick={isRecording ? stopRecording : startRecording}
-            disabled={isProcessing}
-            className={`relative w-20 h-20 rounded-full flex items-center justify-center transition-all ${
-              isRecording
-                ? "bg-red-500/20 border-2 border-red-500 animate-pulse"
-                : "bg-neon-pink/20 border-2 border-neon-pink hover:bg-neon-pink/30"
-            } disabled:opacity-50`}
-          >
-            {isRecording ? (
-              <MicOff className="w-8 h-8 text-red-400" />
-            ) : (
-              <Mic className="w-8 h-8 text-neon-pink" />
-            )}
-            {isRecording && (
-              <div className="absolute inset-0 rounded-full border-2 border-red-500 animate-ping" />
-            )}
-          </button>
-        </div>
-
-        <p className="text-center text-xs text-gray-500 mt-3">
-          {isRecording
-            ? "Tap to stop recording"
-            : "Tap to start speaking"}
-        </p>
-
         {error && (
-          <div className="mt-4 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm text-center flex items-center justify-center gap-2">
-            <AlertCircle className="w-4 h-4" />
-            {error}
+          <div className="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+            <p className="text-red-400 text-sm">{error}</p>
           </div>
         )}
       </div>
