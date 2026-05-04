@@ -1,1 +1,1 @@
-# AI Nexus module
+"""AURA data models."""
