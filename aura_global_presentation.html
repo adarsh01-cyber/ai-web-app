@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA — Living Digital Presence AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #050508;
+            --bg-secondary: #0a0a0f;
+            --bg-tertiary: #111118;
+            --bg-card: #0e0e14;
+            --bg-glass: rgba(14, 14, 20, 0.6);
+            --border-subtle: #1a1a24;
+            --border-glow: #2a2a3a;
+            --border-active: rgba(0, 212, 255, 0.2);
+            --text-primary: #f0f0f5;
+            --text-secondary: #8a8a9e;
+            --text-muted: #4a4a5e;
+            --text-dim: #2a2a3a;
+            --accent-cyan: #00d4ff;
+            --accent-cyan-dim: rgba(0, 212, 255, 0.06);
+            --accent-cyan-glow: rgba(0, 212, 255, 0.15);
+            --accent-violet: #a855f7;
+            --accent-violet-dim: rgba(168, 85, 247, 0.06);
+            --accent-amber: #f59e0b;
+            --accent-amber-dim: rgba(245, 158, 11, 0.06);
+            --accent-emerald: #22c55e;
+            --accent-emerald-dim: rgba(34, 197, 94, 0.06);
+            --accent-rose: #ec4899;
+            --accent-rose-dim: rgba(236, 72, 153, 0.06);
+            --gradient-hero: linear-gradient(135deg, #00d4ff 0%, #a855f7 50%, #f59e0b 100%);
+            --gradient-cyan: linear-gradient(135deg, #00d4ff 0%, #0891b2 100%);
+            --gradient-violet: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+            --gradient-amber: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            --gradient-emerald: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            --gradient-rose: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --transition-smooth: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-fast: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        .cursor-dot {
+            position: fixed; top: 0; left: 0; z-index: 10000;
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent-cyan);
+            pointer-events: none; transition: transform 0.15s ease;
+            mix-blend-mode: difference;
+        }
+        .cursor-ring {
+            position: fixed; top: 0; left: 0; z-index: 9999;
+            width: 40px; height: 40px; border-radius: 50%;
+            border: 1.5px solid rgba(0, 212, 255, 0.4);
+            pointer-events: none;
+            transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease, transform 0.08s ease;
+        }
+        .cursor-ring.hover {
+            width: 64px; height: 64px;
+            border-color: var(--accent-cyan);
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        /* Scroll Progress Bar */
+        .scroll-progress {
+            position: fixed; top: 0; left: 0; z-index: 10001;
+            height: 3px; width: 0%;
+            background: var(--gradient-hero);
+            transition: width 0.1s linear;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        /* Loading Screen */
+        .loader {
+            position: fixed; inset: 0; z-index: 100000;
+            background: var(--bg-primary);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        .loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .loader-logo {
+            font-family: var(--font-display);
+            font-size: 3rem; font-weight: 700; letter-spacing: 12px;
+            background: var(--gradient-hero);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: loaderPulse 1.5s ease-in-out infinite;
+        }
+        .loader-bar {
+            width: 200px; height: 2px; margin-top: 32px;
+            background: var(--border-subtle); border-radius: 2px; overflow: hidden;
+        }
+        .loader-bar-fill {
+            height: 100%; width: 0%; border-radius: 2px;
+            background: var(--gradient-hero);
+            animation: loaderFill 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .loader-text {
+            font-family: var(--font-mono);
+            font-size: 0.7rem; letter-spacing: 3px;
+            color: var(--text-muted); margin-top: 16px;
+            text-transform: uppercase;
+            animation: loaderTextBlink 0.8s ease-in-out infinite alternate;
+        }
+        @keyframes loaderPulse { 0%,100%{opacity:0.6;transform:scale(1)} 50%{opacity:1;transform:scale(1.03)} }
+        @keyframes loaderFill { 0%{width:0%} 100%{width:100%} }
+        @keyframes loaderTextBlink { 0%{opacity:0.3} 100%{opacity:0.8} }
+
+        /* Particle Canvas */
+        #particles-canvas {
+            position: fixed; inset: 0; z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 2px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--border-glow); }
+
+        /* Background */
+        .bg-grid {
+            position: fixed; inset: 0;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.012) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.012) 1px, transparent 1px);
+            background-size: 80px 80px;
+            pointer-events: none; z-index: 0;
+        }
+        .bg-orb {
+            position: fixed; border-radius: 50%;
+            filter: blur(150px); pointer-events: none; z-index: 0;
+            opacity: 0.3; animation: orbFloat 25s ease-in-out infinite;
+        }
+        .bg-orb-1 { width: 600px; height: 600px; background: rgba(0, 212, 255, 0.06); top: -15%; left: -10%; animation-delay: 0s; }
+        .bg-orb-2 { width: 500px; height: 500px; background: rgba(168, 85, 247, 0.05); top: 35%; right: -8%; animation-delay: -8s; }
+        .bg-orb-3 { width: 450px; height: 450px; background: rgba(245, 158, 11, 0.04); bottom: 5%; left: 25%; animation-delay: -16s; }
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(40px, -40px) scale(1.08); }
+            66% { transform: translate(-30px, 30px) scale(0.92); }
+        }
+
+        /* Noise Texture */
+        .noise {
+            position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-repeat: repeat; background-size: 256px 256px;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            padding: 24px 48px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: transparent;
+            transition: var(--transition-smooth);
+        }
+        nav.scrolled {
+            background: rgba(5, 5, 8, 0.85);
+            backdrop-filter: blur(30px) saturate(1.5);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 16px 48px;
+        }
+        .nav-logo {
+            font-family: var(--font-display);
+            font-size: 1.4rem; font-weight: 700; letter-spacing: 6px;
+            background: var(--gradient-hero);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .nav-links {
+            display: flex; gap: 36px; list-style: none;
+        }
+        .nav-links a {
+            color: var(--text-muted); text-decoration: none;
+            font-size: 0.8rem; font-weight: 500; letter-spacing: 1.5px;
+            text-transform: uppercase; transition: var(--transition-fast);
+            position: relative; cursor: none;
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -6px; left: 0;
+            width: 0; height: 1px; background: var(--accent-cyan);
+            transition: var(--transition-fast);
+        }
+        .nav-links a:hover { color: var(--text-primary); }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* Active nav indicator */
+        .nav-links a.active { color: var(--accent-cyan); }
+        .nav-links a.active::after { width: 100%; }
+
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none; flex-direction: column; gap: 5px;
+            background: none; border: none; cursor: none; padding: 8px;
+            z-index: 1001;
+        }
+        .mobile-menu-btn span {
+            display: block; width: 24px; height: 2px;
+            background: var(--text-secondary);
+            transition: var(--transition-fast);
+        }
+        .mobile-menu-btn.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+        .mobile-menu-btn.active span:nth-child(2) { opacity: 0; }
+        .mobile-menu-btn.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+        .mobile-nav {
+            display: none; position: fixed; inset: 0; z-index: 999;
+            background: rgba(5, 5, 8, 0.97);
+            backdrop-filter: blur(30px);
+            flex-direction: column; align-items: center; justify-content: center;
+            gap: 32px; opacity: 0; pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+        .mobile-nav.active { opacity: 1; pointer-events: all; }
+        .mobile-nav a {
+            font-family: var(--font-display);
+            font-size: 1.8rem; font-weight: 600;
+            color: var(--text-secondary); text-decoration: none;
+            letter-spacing: 2px; transition: var(--transition-fast);
+        }
+        .mobile-nav a:hover { color: var(--accent-cyan); }
+
+        /* Section Navigation Dots */
+        .section-dots {
+            position: fixed; right: 24px; top: 50%;
+            transform: translateY(-50%); z-index: 1000;
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        .section-dot {
+            width: 10px; height: 10px; border-radius: 50%;
+            background: var(--border-subtle); border: none;
+            cursor: none; transition: var(--transition-fast);
+            position: relative;
+        }
+        .section-dot.active {
+            background: var(--accent-cyan);
+            box-shadow: 0 0 12px rgba(0, 212, 255, 0.4);
+        }
+        .section-dot:hover { background: var(--accent-cyan); transform: scale(1.3); }
+        .section-dot .dot-label {
+            position: absolute; right: 20px; top: 50%;
+            transform: translateY(-50%); white-space: nowrap;
+            font-family: var(--font-mono); font-size: 0.65rem;
+            letter-spacing: 1px; text-transform: uppercase;
+            color: var(--text-muted); opacity: 0;
+            pointer-events: none; transition: var(--transition-fast);
+        }
+        .section-dot:hover .dot-label { opacity: 1; }
+
+        /* Sections */
+        section {
+            position: relative; z-index: 2;
+            padding: 140px 48px;
+            max-width: 1200px; margin: 0 auto;
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            text-align: center; padding-top: 100px;
+        }
+        .hero-silence {
+            font-family: var(--font-mono);
+            font-size: 0.7rem; letter-spacing: 4px;
+            text-transform: uppercase; color: var(--text-dim);
+            margin-bottom: 48px;
+            opacity: 0; animation: fadeIn 2s ease-out 2.2s forwards;
+        }
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(3.5rem, 10vw, 7rem);
+            font-weight: 700; line-height: 1.0;
+            letter-spacing: -3px; margin-bottom: 32px;
+            opacity: 0; animation: fadeInUp 1s ease-out 2.5s forwards;
+        }
+        .hero h1 .gradient-text {
+            background: var(--gradient-hero);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+        }
+        /* Glitch effect on gradient text */
+        .glitch-text {
+            position: relative;
+            display: inline-block;
+        }
+        .glitch-text::before,
+        .glitch-text::after {
+            content: attr(data-text);
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--gradient-hero);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .glitch-text::before {
+            animation: glitch-1 3s infinite linear alternate-reverse;
+            clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+        }
+        .glitch-text::after {
+            animation: glitch-2 3s infinite linear alternate-reverse;
+            clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+        }
+        @keyframes glitch-1 {
+            0%,87%,100% { transform: translate(0); }
+            88% { transform: translate(-3px, -1px); }
+            89% { transform: translate(3px, 1px); }
+            90% { transform: translate(0); }
+        }
+        @keyframes glitch-2 {
+            0%,92%,100% { transform: translate(0); }
+            93% { transform: translate(3px, 1px); }
+            94% { transform: translate(-3px, -1px); }
+            95% { transform: translate(0); }
+        }
+
+        .hero-statement {
+            font-size: 1.3rem; color: var(--text-secondary);
+            max-width: 560px; margin-bottom: 16px;
+            opacity: 0; animation: fadeInUp 1s ease-out 2.8s forwards;
+        }
+        .hero-contrast {
+            font-family: var(--font-display);
+            font-size: 1.1rem; font-weight: 500;
+            color: var(--text-muted); letter-spacing: 1px;
+            margin-bottom: 56px;
+            opacity: 0; animation: fadeInUp 1s ease-out 3.1s forwards;
+        }
+        .hero-contrast span { color: var(--accent-cyan); }
+
+        /* Typewriter cursor */
+        .typewriter-cursor {
+            display: inline-block; width: 3px; height: 1.1em;
+            background: var(--accent-cyan); margin-left: 4px;
+            animation: blink 0.8s step-end infinite;
+            vertical-align: text-bottom;
+        }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+        /* Scroll Down Indicator */
+        .scroll-indicator {
+            position: absolute; bottom: 40px; left: 50%;
+            transform: translateX(-50%);
+            display: flex; flex-direction: column;
+            align-items: center; gap: 8px;
+            opacity: 0; animation: fadeIn 1s ease-out 3.5s forwards;
+        }
+        .scroll-indicator span {
+            font-family: var(--font-mono);
+            font-size: 0.65rem; letter-spacing: 2px;
+            text-transform: uppercase; color: var(--text-muted);
+        }
+        .scroll-arrow {
+            width: 20px; height: 20px;
+            border-right: 1.5px solid var(--text-muted);
+            border-bottom: 1.5px solid var(--text-muted);
+            transform: rotate(45deg);
+            animation: scrollBounce 2s ease-in-out infinite;
+        }
+        @keyframes scrollBounce {
+            0%,100% { transform: rotate(45deg) translate(0,0); opacity: 0.4; }
+            50% { transform: rotate(45deg) translate(5px,5px); opacity: 1; }
+        }
+
+        /* Presence Visual */
+        .presence-container {
+            position: relative; width: 100%; max-width: 500px;
+            height: 320px; margin-top: 60px;
+            opacity: 0; animation: fadeInUp 1.2s ease-out 3.4s forwards;
+        }
+        .presence-ring {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); border-radius: 50%;
+            border: 1px solid var(--border-subtle);
+        }
+        .presence-ring-1 { width: 160px; height: 160px; animation: ringPulse 5s ease-in-out infinite; }
+        .presence-ring-2 { width: 240px; height: 240px; animation: ringPulse 5s ease-in-out infinite 0.6s; }
+        .presence-ring-3 { width: 320px; height: 320px; animation: ringPulse 5s ease-in-out infinite 1.2s; }
+        .presence-ring-4 { width: 400px; height: 400px; animation: ringPulse 5s ease-in-out infinite 1.8s; }
+        .presence-core {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px; height: 60px; border-radius: 50%;
+            background: var(--gradient-hero); opacity: 0.9;
+            box-shadow: 0 0 80px rgba(0, 212, 255, 0.25), 0 0 160px rgba(168, 85, 247, 0.15);
+            animation: corePulse 4s ease-in-out infinite;
+            cursor: none;
+        }
+        .presence-core::after {
+            content: ''; position: absolute; inset: -8px;
+            border-radius: 50%; border: 1px solid rgba(0, 212, 255, 0.3);
+            animation: corePulse 4s ease-in-out infinite reverse;
+        }
+        /* Interactive hover expand on core */
+        .presence-core:hover {
+            transform: translate(-50%, -50%) scale(1.4);
+            box-shadow: 0 0 120px rgba(0, 212, 255, 0.5), 0 0 200px rgba(168, 85, 247, 0.3);
+        }
+        @keyframes ringPulse {
+            0%, 100% { opacity: 0.15; transform: translate(-50%, -50%) scale(1); border-color: var(--border-subtle); }
+            50% { opacity: 0.05; transform: translate(-50%, -50%) scale(1.06); border-color: var(--border-glow); }
+        }
+        @keyframes corePulse {
+            0%, 100% { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+        }
+        .presence-labels {
+            position: absolute; inset: 0;
+        }
+        .presence-label {
+            position: absolute; font-family: var(--font-mono);
+            font-size: 0.65rem; font-weight: 500; letter-spacing: 2px;
+            text-transform: uppercase; color: var(--text-dim);
+            padding: 6px 14px; border-radius: 6px;
+            background: var(--bg-glass); border: 1px solid var(--border-subtle);
+            backdrop-filter: blur(10px);
+            transition: var(--transition-fast);
+        }
+        .presence-label:hover {
+            color: var(--accent-cyan); border-color: var(--accent-cyan);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.15);
+        }
+        .presence-label:nth-child(1) { top: 15%; left: 5%; animation: labelFloat 6s ease-in-out infinite; }
+        .presence-label:nth-child(2) { top: 10%; right: 8%; animation: labelFloat 6s ease-in-out infinite 1.5s; }
+        .presence-label:nth-child(3) { bottom: 20%; left: 0%; animation: labelFloat 6s ease-in-out infinite 3s; }
+        .presence-label:nth-child(4) { bottom: 15%; right: 3%; animation: labelFloat 6s ease-in-out infinite 4.5s; }
+        @keyframes labelFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* Section Headers */
+        .section-header { margin-bottom: 72px; }
+        .section-label {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.7rem; font-weight: 500;
+            letter-spacing: 3px; text-transform: uppercase;
+            color: var(--accent-cyan); margin-bottom: 20px;
+            padding: 8px 18px; border-radius: 6px;
+            background: var(--accent-cyan-dim);
+            border: 1px solid rgba(0, 212, 255, 0.08);
+        }
+        .section-label .dot {
+            width: 5px; height: 5px; border-radius: 50%;
+            background: var(--accent-cyan);
+            box-shadow: 0 0 8px var(--accent-cyan);
+            animation: dotPulse 2s ease-in-out infinite;
+        }
+        @keyframes dotPulse {
+            0%,100% { box-shadow: 0 0 8px var(--accent-cyan); }
+            50% { box-shadow: 0 0 16px var(--accent-cyan), 0 0 24px rgba(0,212,255,0.3); }
+        }
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(2.2rem, 5vw, 3.8rem);
+            font-weight: 700; line-height: 1.08;
+            letter-spacing: -2px; margin-bottom: 24px;
+        }
+        .section-desc {
+            font-size: 1.15rem; color: var(--text-secondary);
+            max-width: 640px; line-height: 1.8;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+            margin: 80px 0; padding: 48px 40px;
+            border-radius: 20px;
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            position: relative; overflow: hidden;
+        }
+        .stats-bar::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: var(--gradient-hero);
+        }
+        .stat-item { text-align: center; }
+        .stat-number {
+            font-family: var(--font-display);
+            font-size: 2.8rem; font-weight: 700;
+            background: var(--gradient-hero);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .stat-label {
+            font-family: var(--font-mono);
+            font-size: 0.7rem; letter-spacing: 2px;
+            text-transform: uppercase; color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        /* Problem */
+        .problem-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
+            margin-top: 56px;
+        }
+        .problem-card {
+            padding: 40px 32px; border-radius: 16px;
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            transition: var(--transition-smooth); position: relative; overflow: hidden;
+            transform-style: preserve-3d; perspective: 800px;
+        }
+        .problem-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: var(--gradient-hero); opacity: 0; transition: var(--transition-smooth);
+        }
+        .problem-card:hover::before { opacity: 1; }
+        .problem-card:hover {
+            border-color: var(--border-glow);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+        .problem-card .icon {
+            width: 52px; height: 52px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem; margin-bottom: 24px;
+            background: var(--accent-cyan-dim);
+            border: 1px solid rgba(0, 212, 255, 0.1);
+            transition: var(--transition-fast);
+        }
+        .problem-card:hover .icon { transform: scale(1.1) rotate(5deg); }
+        .problem-card:nth-child(2) .icon {
+            background: var(--accent-violet-dim);
+            border-color: rgba(168, 85, 247, 0.1);
+        }
+        .problem-card:nth-child(3) .icon {
+            background: var(--accent-amber-dim);
+            border-color: rgba(245, 158, 11, 0.1);
+        }
+        .problem-card h3 {
+            font-family: var(--font-display);
+            font-size: 1.15rem; font-weight: 600; margin-bottom: 14px;
+        }
+        .problem-card p {
+            font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7;
+        }
+        .problem-contrast {
+            margin-top: 64px; padding: 32px 40px;
+            border-radius: 16px; background: var(--bg-card);
+            border: 1px solid var(--border-subtle); text-align: center;
+            position: relative; overflow: hidden;
+        }
+        .problem-contrast::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(ellipse at center, rgba(0,212,255,0.03) 0%, transparent 70%);
+        }
+        .problem-contrast p {
+            font-family: var(--font-display);
+            font-size: 1.4rem; font-weight: 600; line-height: 1.5;
+            position: relative;
+        }
+        .problem-contrast .dim { color: var(--text-muted); }
+        .problem-contrast .bright { color: var(--accent-cyan); }
+
+        /* Core Idea */
+        .core-section { text-align: center; }
+        .core-shift {
+            font-family: var(--font-display);
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 600; line-height: 1.4;
+            max-width: 700px; margin: 0 auto 72px;
+        }
+        .core-shift .what-if { color: var(--text-muted); }
+        .core-shift .persisted {
+            background: var(--gradient-hero);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .core-statement {
+            font-family: var(--font-display);
+            font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+            font-weight: 600; line-height: 1.4;
+            max-width: 800px; margin: 0 auto 72px;
+        }
+        .core-statement .highlight {
+            background: var(--gradient-hero);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .traits-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+        }
+        .trait-card {
+            text-align: center; padding: 48px 28px;
+            border-radius: 16px; background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            position: relative; overflow: hidden;
+            transition: var(--transition-smooth);
+            transform-style: preserve-3d; perspective: 800px;
+        }
+        .trait-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: var(--gradient-hero); opacity: 0; transition: var(--transition-smooth);
+        }
+        .trait-card:hover::before { opacity: 1; }
+        .trait-card:hover {
+            border-color: var(--border-glow);
+        }
+        .trait-icon {
+            width: 56px; height: 56px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem; margin: 0 auto 24px;
+            background: var(--accent-cyan-dim);
+            border: 1px solid rgba(0, 212, 255, 0.12);
+            transition: var(--transition-fast);
+        }
+        .trait-card:hover .trait-icon { transform: scale(1.15) rotate(-5deg); }
+        .trait-card:nth-child(2) .trait-icon {
+            background: var(--accent-violet-dim);
+            border-color: rgba(168, 85, 247, 0.12);
+        }
+        .trait-card:nth-child(3) .trait-icon {
+            background: var(--accent-amber-dim);
+            border-color: rgba(245, 158, 11, 0.12);
+        }
+        .trait-card:nth-child(4) .trait-icon {
+            background: var(--accent-emerald-dim);
+            border-color: rgba(34, 197, 94, 0.12);
+        }
+        .trait-card h3 {
+            font-family: var(--font-display);
+            font-size: 1.15rem; font-weight: 600; margin-bottom: 12px;
+        }
+        .trait-card p {
+            font-size: 0.85rem; color: var(--text-secondary); line-height: 1.7;
+        }
+
+        /* Live Experience */
+        .experience-flow {
+            margin-top: 56px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px; overflow: hidden;
+        }
+        .experience-header {
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex; align-items: center; gap: 14px;
+        }
+        .exp-dots { display: flex; gap: 8px; }
+        .exp-dot { width: 10px; height: 10px; border-radius: 50%; transition: var(--transition-fast); }
+        .exp-dot.r { background: #ff5f56; }
+        .exp-dot.y { background: #ffbd2e; }
+        .exp-dot.g { background: #27c93f; }
+        .exp-dot:hover { transform: scale(1.3); }
+        .exp-title {
+            font-family: var(--font-mono);
+            font-size: 0.75rem; font-weight: 500;
+            letter-spacing: 2px; text-transform: uppercase;
+            color: var(--text-muted); margin-left: 8px;
+        }
+        /* Live status indicator */
+        .live-indicator {
+            margin-left: auto; display: flex; align-items: center; gap: 8px;
+        }
+        .live-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent-emerald);
+            animation: livePulse 2s ease-in-out infinite;
+        }
+        @keyframes livePulse {
+            0%,100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.4); }
+            50% { box-shadow: 0 0 0 6px rgba(34,197,94,0); }
+        }
+        .live-text {
+            font-family: var(--font-mono);
+            font-size: 0.65rem; letter-spacing: 2px;
+            text-transform: uppercase; color: var(--accent-emerald);
+        }
+        .experience-body { padding: 48px 40px; }
+        .exp-phase {
+            display: flex; gap: 28px; margin-bottom: 40px;
+            opacity: 0; transform: translateX(-30px);
+            transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .exp-phase.visible {
+            opacity: 1; transform: translateX(0);
+        }
+        .exp-phase:last-child { margin-bottom: 0; }
+        .exp-marker {
+            width: 44px; height: 44px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700;
+            flex-shrink: 0; background: var(--accent-cyan-dim);
+            color: var(--accent-cyan); border: 1px solid rgba(0, 212, 255, 0.12);
+            transition: var(--transition-fast);
+        }
+        .exp-phase.visible .exp-marker {
+            animation: markerPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes markerPop {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .exp-content h4 {
+            font-family: var(--font-display);
+            font-size: 1.05rem; font-weight: 600; margin-bottom: 10px;
+        }
+        .exp-content p {
+            font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7;
+        }
+        .exp-content strong { color: var(--text-primary); font-weight: 600; }
+        .blueprint-code {
+            margin-top: 16px; padding: 20px 24px;
+            border-radius: 10px; background: var(--bg-primary);
+            border: 1px solid var(--border-subtle);
+            font-family: var(--font-mono); font-size: 0.78rem;
+            line-height: 1.8; color: var(--accent-cyan);
+            position: relative; overflow: hidden;
+        }
+        /* Typing animation on code block */
+        .blueprint-code .code-line {
+            opacity: 0; transform: translateY(8px);
+            transition: all 0.4s ease;
+        }
+        .blueprint-code .code-line.typed { opacity: 1; transform: translateY(0); }
+        .blueprint-code .comment { color: var(--text-muted); }
+        .blueprint-code .key { color: var(--accent-violet); }
+        .blueprint-code .val { color: var(--accent-amber); }
+        .state-tags { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .state-tag {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 14px; border-radius: 6px;
+            font-family: var(--font-mono); font-size: 0.7rem;
+            font-weight: 500; letter-spacing: 1px; text-transform: uppercase;
+            transition: var(--transition-fast);
+        }
+        .state-tag:hover { transform: scale(1.05); }
+        .tag-listen {
+            background: var(--accent-cyan-dim); color: var(--accent-cyan);
+            border: 1px solid rgba(0, 212, 255, 0.12);
+        }
+        .tag-think {
+            background: var(--accent-violet-dim); color: var(--accent-violet);
+            border: 1px solid rgba(168, 85, 247, 0.12);
+        }
+        .tag-respond {
+            background: var(--accent-amber-dim); color: var(--accent-amber);
+            border: 1px solid rgba(245, 158, 11, 0.12);
+        }
+        /* Audio waveform visualizer */
+        .waveform-container {
+            margin-top: 16px; height: 40px;
+            display: flex; align-items: center; gap: 3px;
+            justify-content: center;
+        }
+        .wave-bar {
+            width: 3px; border-radius: 2px;
+            background: var(--accent-cyan);
+            animation: wave 1.2s ease-in-out infinite;
+        }
+        @keyframes wave {
+            0%, 100% { height: 8px; opacity: 0.3; }
+            50% { height: 30px; opacity: 0.8; }
+        }
+
+        .exp-continuation {
+            margin-top: 48px; padding: 32px;
+            border-radius: 14px; text-align: center;
+            background: var(--accent-cyan-dim);
+            border: 1px solid rgba(0, 212, 255, 0.1);
+            position: relative; overflow: hidden;
+        }
+        .exp-continuation::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(0,212,255,0.05) 0%, transparent 70%);
+        }
+        .exp-continuation h3 {
+            font-family: var(--font-display);
+            font-size: 1.4rem; font-weight: 700; margin-bottom: 12px;
+            color: var(--accent-cyan); position: relative;
+        }
+        .exp-continuation p {
+            font-size: 1rem; color: var(--text-secondary); position: relative;
+        }
+
+        /* Architecture */
+        .arch-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px;
+            margin-top: 56px;
+        }
+        .arch-card {
+            padding: 44px 36px; border-radius: 18px;
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            position: relative; overflow: hidden;
+            transition: var(--transition-smooth);
+            transform-style: preserve-3d; perspective: 800px;
+        }
+        .arch-card:hover {
+            border-color: var(--border-glow);
+        }
+        /* Connection lines between arch cards */
+        .arch-card::after {
+            content: ''; position: absolute; bottom: -14px; left: 50%;
+            width: 1px; height: 28px;
+            background: linear-gradient(to bottom, var(--border-subtle), transparent);
+            z-index: -1;
+        }
+        .arch-card:nth-child(3)::after, .arch-card:nth-child(4)::after { display: none; }
+        .arch-card .arch-num {
+            position: absolute; top: 24px; right: 28px;
+            font-family: var(--font-display);
+            font-size: 3.5rem; font-weight: 700;
+            color: var(--border-subtle); line-height: 1;
+            transition: var(--transition-fast);
+        }
+        .arch-card:hover .arch-num { color: rgba(0, 212, 255, 0.1); }
+        .arch-card .arch-icon {
+            width: 56px; height: 56px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem; margin-bottom: 24px;
+            background: var(--accent-cyan-dim);
+            border: 1px solid rgba(0, 212, 255, 0.12);
+            transition: var(--transition-fast);
+        }
+        .arch-card:hover .arch-icon { transform: scale(1.1) rotate(5deg); }
+        .arch-card:nth-child(2) .arch-icon {
+            background: var(--accent-violet-dim);
+            border-color: rgba(168, 85, 247, 0.12);
+        }
+        .arch-card:nth-child(3) .arch-icon {
+            background: var(--accent-amber-dim);
+            border-color: rgba(245, 158, 11, 0.12);
+        }
+        .arch-card:nth-child(4) .arch-icon {
+            background: var(--accent-emerald-dim);
+            border-color: rgba(34, 197, 94, 0.12);
+        }
+        .arch-card h3 {
+            font-family: var(--font-display);
+            font-size: 1.25rem; font-weight: 600; margin-bottom: 12px;
+        }
+        .arch-card p {
+            font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7;
+        }
+        .arch-features {
+            margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px;
+        }
+        .arch-features span {
+            padding: 5px 14px; border-radius: 6px;
+            font-family: var(--font-mono); font-size: 0.72rem;
+            font-weight: 500; color: var(--text-secondary);
+            background: var(--bg-secondary); border: 1px solid var(--border-subtle);
+            transition: var(--transition-fast);
+        }
+        .arch-features span:hover {
+            color: var(--accent-cyan); border-color: rgba(0, 212, 255, 0.2);
+        }
+
+        /* Why This Matters */
+        .matters-grid {
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px;
+            margin-top: 56px;
+        }
+        .matter-card {
+            padding: 36px 24px; border-radius: 14px;
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            transition: var(--transition-smooth);
+            transform-style: preserve-3d; perspective: 800px;
+        }
+        .matter-card:hover {
+            border-color: var(--border-glow);
+        }
+        .matter-card .matter-icon {
+            width: 44px; height: 44px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; margin-bottom: 20px;
+            transition: var(--transition-fast);
+        }
+        .matter-card:hover .matter-icon { transform: scale(1.15); }
+        .matter-card:nth-child(1) .matter-icon {
+            background: var(--accent-cyan-dim); border: 1px solid rgba(0, 212, 255, 0.12);
+        }
+        .matter-card:nth-child(2) .matter-icon {
+            background: var(--accent-violet-dim); border: 1px solid rgba(168, 85, 247, 0.12);
+        }
+        .matter-card:nth-child(3) .matter-icon {
+            background: var(--accent-amber-dim); border: 1px solid rgba(245, 158, 11, 0.12);
+        }
+        .matter-card:nth-child(4) .matter-icon {
+            background: var(--accent-emerald-dim); border: 1px solid rgba(34, 197, 94, 0.12);
+        }
+        .matter-card:nth-child(5) .matter-icon {
+            background: var(--accent-rose-dim); border: 1px solid rgba(236, 72, 153, 0.12);
+        }
+        .matter-card h4 {
+            font-family: var(--font-display);
+            font-size: 0.95rem; font-weight: 600; margin-bottom: 10px;
+        }
+        .matter-card p {
+            font-size: 0.8rem; color: var(--text-secondary); line-height: 1.7;
+        }
+        .matters-universal {
+            margin-top: 56px; text-align: center;
+            padding: 40px; border-radius: 16px;
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            position: relative; overflow: hidden;
+        }
+        .matters-universal::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(ellipse at center, rgba(168,85,247,0.03) 0%, transparent 70%);
+        }
+        .matters-universal p {
+            font-family: var(--font-display);
+            font-size: 1.6rem; font-weight: 600; line-height: 1.5;
+            position: relative;
+        }
+        .matters-universal .dim { color: var(--text-muted); }
+        .matters-universal .bright {
+            background: var(--gradient-hero);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Use Cases */
+        .usecases-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+            margin-top: 56px;
+        }
+        .usecase-card {
+            padding: 40px 32px; border-radius: 16px;
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            transition: var(--transition-smooth); position: relative; overflow: hidden;
+            transform-style: preserve-3d; perspective: 800px;
+        }
+        .usecase-card::after {
+            content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+            height: 3px; background: var(--gradient-hero);
+            opacity: 0; transition: var(--transition-smooth);
+        }
+        .usecase-card:hover::after { opacity: 1; }
+        .usecase-card:hover {
+            border-color: var(--border-glow);
+        }
+        .usecase-card .usecase-icon {
+            width: 48px; height: 48px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; margin-bottom: 20px;
+            background: var(--accent-cyan-dim);
+            border: 1px solid rgba(0, 212, 255, 0.12);
+            transition: var(--transition-fast);
+        }
+        .usecase-card:hover .usecase-icon { transform: scale(1.1) rotate(5deg); }
+        .usecase-card:nth-child(2) .usecase-icon {
+            background: var(--accent-violet-dim);
+            border-color: rgba(168, 85, 247, 0.12);
+        }
+        .usecase-card:nth-child(3) .usecase-icon {
+            background: var(--accent-amber-dim);
+            border-color: rgba(245, 158, 11, 0.12);
+        }
+        .usecase-card:nth-child(4) .usecase-icon {
+            background: var(--accent-emerald-dim);
+            border-color: rgba(34, 197, 94, 0.12);
+        }
+        .usecase-card:nth-child(5) .usecase-icon {
+            background: var(--accent-rose-dim);
+            border-color: rgba(236, 72, 153, 0.12);
+        }
+        .usecase-card h4 {
+            font-family: var(--font-display);
+            font-size: 1.1rem; font-weight: 600; margin-bottom: 10px;
+        }
+        .usecase-card p {
+            font-size: 0.88rem; color: var(--text-secondary); line-height: 1.7;
+        }
+
+        /* Why Now */
+        .whynow-timeline {
+            display: flex; gap: 40px; margin-top: 56px; position: relative;
+        }
+        .whynow-timeline::before {
+            content: ''; position: absolute;
+            top: 32px; left: 0; right: 0; height: 1px;
+            background: var(--border-subtle);
+        }
+        /* Animated progress on timeline */
+        .whynow-timeline::after {
+            content: ''; position: absolute;
+            top: 32px; left: 0; height: 1px; width: 0;
+            background: var(--gradient-hero);
+            transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .whynow-timeline.animated::after { width: 100%; }
+
+        .whynow-item {
+            flex: 1; text-align: center; position: relative;
+        }
+        .whynow-dot {
+            width: 64px; height: 64px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem; margin: 0 auto 28px;
+            background: var(--bg-card); border: 2px solid var(--border-subtle);
+            position: relative; z-index: 1;
+            transition: var(--transition-smooth);
+        }
+        .whynow-item:hover .whynow-dot {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.15);
+            transform: scale(1.1);
+        }
+        .whynow-item h4 {
+            font-family: var(--font-display);
+            font-size: 1.15rem; font-weight: 600; margin-bottom: 12px;
+        }
+        .whynow-item p {
+            font-size: 0.88rem; color: var(--text-secondary); line-height: 1.7;
+        }
+        .whynow-missing {
+            margin-top: 72px; padding: 48px;
+            border-radius: 18px; text-align: center;
+            background: var(--accent-cyan-dim);
+            border: 1px solid rgba(0, 212, 255, 0.1);
+            position: relative; overflow: hidden;
+        }
+        .whynow-missing::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: var(--gradient-cyan);
+        }
+        .whynow-missing h3 {
+            font-family: var(--font-display);
+            font-size: 1.6rem; font-weight: 700; margin-bottom: 16px;
+            color: var(--accent-cyan);
+        }
+        .whynow-missing p {
+            font-size: 1.05rem; color: var(--text-secondary); line-height: 1.7;
+        }
+
+        /* Vision */
+        .vision-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
+            margin-top: 56px;
+        }
+        .vision-card {
+            padding: 48px 36px; border-radius: 18px;
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            text-align: center; transition: var(--transition-smooth);
+            transform-style: preserve-3d; perspective: 800px;
+        }
+        .vision-card:hover {
+            border-color: var(--border-glow);
+        }
+        .vision-card .vision-icon {
+            width: 72px; height: 72px; border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; margin: 0 auto 28px;
+            background: var(--accent-cyan-dim);
+            border: 1px solid rgba(0, 212, 255, 0.12);
+            transition: var(--transition-fast);
+        }
+        .vision-card:hover .vision-icon { transform: scale(1.15) rotate(-5deg); }
+        .vision-card:nth-child(2) .vision-icon {
+            background: var(--accent-violet-dim);
+            border-color: rgba(168, 85, 247, 0.12);
+        }
+        .vision-card:nth-child(3) .vision-icon {
+            background: var(--accent-amber-dim);
+            border-color: rgba(245, 158, 11, 0.12);
+        }
+        .vision-card h4 {
+            font-family: var(--font-display);
+            font-size: 1.25rem; font-weight: 600; margin-bottom: 14px;
+        }
+        .vision-card p {
+            font-size: 0.92rem; color: var(--text-secondary); line-height: 1.7;
+        }
+        .vision-statement {
+            margin-top: 64px; text-align: center;
+            font-family: var(--font-display);
+            font-size: clamp(1.4rem, 3vw, 2rem);
+            font-weight: 600; line-height: 1.5;
+        }
+        .vision-statement .dim { color: var(--text-muted); }
+        .vision-statement .bright {
+            background: var(--gradient-hero);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Closing */
+        .closing {
+            text-align: center; padding: 180px 48px 140px;
+        }
+        .closing h2 {
+            font-family: var(--font-display);
+            font-size: clamp(2.2rem, 5.5vw, 4rem);
+            font-weight: 700; line-height: 1.15;
+            margin-bottom: 40px; max-width: 900px;
+            margin-left: auto; margin-right: auto;
+        }
+        .closing h2 .gradient-text {
+            background: var(--gradient-hero);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .closing p {
+            font-size: 1.25rem; color: var(--text-secondary);
+            max-width: 640px; margin: 0 auto 56px; line-height: 1.8;
+        }
+        .closing-cta {
+            display: inline-flex; align-items: center; gap: 14px;
+            padding: 20px 48px; border-radius: 12px;
+            background: var(--gradient-hero); color: var(--bg-primary);
+            font-family: var(--font-body); font-size: 1.05rem;
+            font-weight: 700; letter-spacing: 0.5px;
+            text-decoration: none; cursor: none;
+            box-shadow: 0 8px 40px rgba(0, 212, 255, 0.25);
+            transition: var(--transition-smooth);
+            position: relative; overflow: hidden;
+        }
+        .closing-cta::before {
+            content: ''; position: absolute; inset: -2px;
+            background: var(--gradient-hero); border-radius: 14px;
+            z-index: -1; opacity: 0;
+            filter: blur(20px);
+            transition: opacity 0.4s ease;
+        }
+        .closing-cta:hover::before { opacity: 1; }
+        .closing-cta:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 50px rgba(0, 212, 255, 0.35);
+        }
+        /* Ripple effect on CTA */
+        .closing-cta .ripple {
+            position: absolute; border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: scale(0); animation: rippleAnim 0.6s linear;
+            pointer-events: none;
+        }
+        @keyframes rippleAnim {
+            to { transform: scale(4); opacity: 0; }
+        }
+
+        /* Footer */
+        footer {
+            padding: 48px; text-align: center;
+            border-top: 1px solid var(--border-subtle);
+            position: relative;
+        }
+        footer p {
+            font-family: var(--font-mono);
+            font-size: 0.75rem; color: var(--text-muted);
+            letter-spacing: 2px; text-transform: uppercase;
+        }
+
+        /* Keyboard Navigation Hint */
+        .keyboard-hint {
+            position: fixed; bottom: 24px; right: 24px; z-index: 1000;
+            display: flex; gap: 8px; align-items: center;
+            padding: 8px 14px; border-radius: 8px;
+            background: var(--bg-glass); border: 1px solid var(--border-subtle);
+            backdrop-filter: blur(10px);
+            font-family: var(--font-mono); font-size: 0.65rem;
+            color: var(--text-muted); letter-spacing: 1px;
+            opacity: 0; animation: fadeIn 1s ease-out 4s forwards;
+            transition: opacity 0.3s ease;
+        }
+        .keyboard-hint.hidden { opacity: 0 !important; pointer-events: none; }
+        .kbd {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 2px 6px; border-radius: 4px; min-width: 22px;
+            background: var(--bg-secondary); border: 1px solid var(--border-subtle);
+            font-size: 0.6rem; color: var(--text-secondary);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Scroll Reveal with stagger */
+        .reveal {
+            opacity: 0; transform: translateY(50px);
+            transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1; transform: translateY(0);
+        }
+        /* Stagger children on reveal */
+        .reveal.active .stagger-child {
+            opacity: 1; transform: translateY(0);
+        }
+        .stagger-child {
+            opacity: 0; transform: translateY(30px);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .stagger-child:nth-child(1) { transition-delay: 0.05s; }
+        .stagger-child:nth-child(2) { transition-delay: 0.1s; }
+        .stagger-child:nth-child(3) { transition-delay: 0.15s; }
+        .stagger-child:nth-child(4) { transition-delay: 0.2s; }
+        .stagger-child:nth-child(5) { transition-delay: 0.25s; }
+        .stagger-child:nth-child(6) { transition-delay: 0.3s; }
+
+        /* Magnetic hover glow on tilt cards */
+        .tilt-card {
+            --glow-x: 50%;
+            --glow-y: 50%;
+        }
+        .tilt-card::after {
+            content: ''; position: absolute; inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(
+                600px circle at var(--glow-x) var(--glow-y),
+                rgba(0, 212, 255, 0.04), transparent 40%
+            );
+            pointer-events: none;
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .tilt-card:hover::after { opacity: 1; }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .problem-grid, .traits-grid, .usecases-grid, .vision-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .matters-grid { grid-template-columns: repeat(3, 1fr); }
+            .whynow-timeline { flex-direction: column; }
+            .whynow-timeline::before, .whynow-timeline::after { display: none; }
+            .stats-bar { grid-template-columns: repeat(2, 1fr); }
+            .section-dots { display: none; }
+        }
+        @media (max-width: 768px) {
+            body { cursor: auto; }
+            .cursor-dot, .cursor-ring { display: none; }
+            .problem-grid, .traits-grid, .usecases-grid, .vision-grid, .matters-grid, .arch-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: flex; }
+            .mobile-nav { display: flex; }
+            section { padding: 100px 24px; }
+            .closing { padding: 120px 24px 100px; }
+            .presence-container { height: 260px; }
+            .stats-bar { grid-template-columns: 1fr; }
+            .keyboard-hint { display: none; }
+            nav a, .closing-cta, .section-dot, .mobile-menu-btn { cursor: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div class="loader" id="loader">
+        <div class="loader-logo">AURA</div>
+        <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+        <div class="loader-text">Initializing Presence</div>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-ring" id="cursor-ring"></div>
+
+    <!-- Scroll Progress -->
+    <div class="scroll-progress" id="scroll-progress"></div>
+
+    <!-- Particle Canvas -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Background -->
+    <div class="bg-grid"></div>
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+    <div class="noise"></div>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="nav-logo">AURA</div>
+        <ul class="nav-links">
+            <li><a href="#problem">Problem</a></li>
+            <li><a href="#core">Core</a></li>
+            <li><a href="#experience">Experience</a></li>
+            <li><a href="#architecture">Architecture</a></li>
+            <li><a href="#matters">Impact</a></li>
+            <li><a href="#usecases">Use Cases</a></li>
+            <li><a href="#vision">Vision</a></li>
+        </ul>
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- Mobile Navigation -->
+    <div class="mobile-nav" id="mobile-nav">
+        <a href="#problem">Problem</a>
+        <a href="#core">Core</a>
+        <a href="#experience">Experience</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#matters">Impact</a>
+        <a href="#usecases">Use Cases</a>
+        <a href="#vision">Vision</a>
+    </div>
+
+    <!-- Section Navigation Dots -->
+    <div class="section-dots" id="section-dots">
+        <button class="section-dot active" data-section="hero-section"><span class="dot-label">Home</span></button>
+        <button class="section-dot" data-section="problem"><span class="dot-label">Problem</span></button>
+        <button class="section-dot" data-section="core"><span class="dot-label">Core</span></button>
+        <button class="section-dot" data-section="experience"><span class="dot-label">Experience</span></button>
+        <button class="section-dot" data-section="architecture"><span class="dot-label">Architecture</span></button>
+        <button class="section-dot" data-section="matters"><span class="dot-label">Impact</span></button>
+        <button class="section-dot" data-section="usecases"><span class="dot-label">Use Cases</span></button>
+        <button class="section-dot" data-section="whynow"><span class="dot-label">Why Now</span></button>
+        <button class="section-dot" data-section="vision"><span class="dot-label">Vision</span></button>
+    </div>
+
+    <!-- Keyboard Hint -->
+    <div class="keyboard-hint" id="keyboard-hint">
+        <span class="kbd">&uarr;</span><span class="kbd">&darr;</span> Navigate
+    </div>
+
+    <!-- ====================================== -->
+    <!-- HERO: Silence to Statement -->
+    <!-- ====================================== -->
+    <section class="hero" id="hero-section">
+        <div class="hero-silence">Silence to Statement</div>
+        <h1>
+            AI Can Generate.<br>
+            It Cannot <span class="gradient-text glitch-text" data-text="Exist">Exist</span>.
+        </h1>
+        <p class="hero-statement">
+            Every interaction resets identity, memory, and context. That is not intelligence. That is stateless computation.
+        </p>
+        <div class="hero-contrast">
+            What if AI did not just respond...<br>
+            What if it <span>persisted</span>?<span class="typewriter-cursor"></span>
+        </div>
+
+        <!-- Presence Visual -->
+        <div class="presence-container">
+            <div class="presence-ring presence-ring-1"></div>
+            <div class="presence-ring presence-ring-2"></div>
+            <div class="presence-ring presence-ring-3"></div>
+            <div class="presence-ring presence-ring-4"></div>
+            <div class="presence-core" id="presence-core"></div>
+            <div class="presence-labels">
+                <span class="presence-label">Identity</span>
+                <span class="presence-label">Memory</span>
+                <span class="presence-label">Behavior</span>
+                <span class="presence-label">Continuity</span>
+            </div>
+        </div>
+
+        <!-- Scroll Down Indicator -->
+        <div class="scroll-indicator">
+            <span>Scroll</span>
+            <div class="scroll-arrow"></div>
+        </div>
+    </section>
+
+    <!-- ====================================== -->
+    <!-- STATS BAR -->
+    <!-- ====================================== -->
+    <div class="stats-bar reveal" id="stats-bar" style="max-width: 1200px; margin: -40px auto 0; position: relative; z-index: 2;">
+        <div class="stat-item">
+            <div class="stat-number" data-target="4">0</div>
+            <div class="stat-label">Core Engines</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" data-target="100" data-suffix="%">0%</div>
+            <div class="stat-label">Persistent Memory</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" data-target="2" data-suffix="ms" data-decimals="0"><span>0</span>ms</div>
+            <div class="stat-label">Response Latency</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" data-target="24" data-suffix="/7">0/7</div>
+            <div class="stat-label">Always Active</div>
+        </div>
+    </div>
+
+    <!-- ====================================== -->
+    <!-- THE PROBLEM -->
+    <!-- ====================================== -->
+    <section id="problem" class="reveal">
+        <div class="section-header">
+            <span class="section-label"><span class="dot"></span> The Problem</span>
+            <h2 class="section-title">Stateless Computation<br>Is Not Intelligence</h2>
+            <p class="section-desc">Current AI systems are transactional. You ask, they answer, the state vanishes. This creates a fundamental ceiling on human-AI collaboration.</p>
+        </div>
+        <div class="problem-grid">
+            <div class="problem-card tilt-card stagger-child">
+                <div class="icon">&#x1F504;</div>
+                <h3>No Memory</h3>
+                <p>Every conversation starts from zero. Context is lost, relationships cannot form, and continuity is impossible.</p>
+            </div>
+            <div class="problem-card tilt-card stagger-child">
+                <div class="icon">&#x1F464;</div>
+                <h3>No Identity</h3>
+                <p>AI has no persistent self. It cannot develop consistent personality, values, or behavioral patterns over time.</p>
+            </div>
+            <div class="problem-card tilt-card stagger-child">
+                <div class="icon">&#x1F4C9;</div>
+                <h3>No Evolution</h3>
+                <p>Without persistence, there is no growth. The system cannot learn from long-term patterns or deepen understanding.</p>
+            </div>
+        </div>
+        <div class="problem-contrast">
+            <p>
+                <span class="dim">AI that responds is a</span> <span class="bright">tool</span>.<br>
+                <span class="dim">AI that persists becomes a</span> <span class="bright">system</span>.
+            </p>
+        </div>
+    </section>
+
+    <!-- ====================================== -->
+    <!-- CORE IDEA -->
+    <!-- ====================================== -->
+    <section id="core" class="reveal core-section">
+        <div class="section-header" style="text-align: center;">
+            <span class="section-label"><span class="dot"></span> Core Idea</span>
+        </div>
+        <p class="core-shift">
+            <span class="what-if">What if AI did not just respond...</span><br>
+            <span class="persisted">What if it persisted?</span>
+        </p>
+        <p class="core-statement">
+            AURA creates <span class="highlight">digital presence</span> — a persistent intelligence layer that exists beyond any single interaction.
+        </p>
+        <div class="traits-grid">
+            <div class="trait-card tilt-card stagger-child">
+                <div class="trait-icon">&#x1F3AD;</div>
+                <h3>Identity</h3>
+                <p>A structured, adaptive digital self that carries forward across every session.</p>
+            </div>
+            <div class="trait-card tilt-card stagger-child">
+                <div class="trait-icon">&#x1F4BE;</div>
+                <h3>Memory</h3>
+                <p>Contextual history stored, compressed, and retrieved with perfect continuity.</p>
+            </div>
+            <div class="trait-card tilt-card stagger-child">
+                <div class="trait-icon">&#x26A1;</div>
+                <h3>Behavior</h3>
+                <p>Dynamic tone, pacing, and depth that adapts to each user's patterns over time.</p>
+            </div>
+            <div class="trait-card tilt-card stagger-child">
+                <div class="trait-icon">&#x221E;</div>
+                <h3>Continuity</h3>
+                <p>The entity exists whether you are interacting or not. It persists. It evolves.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================================== -->
+    <!-- LIVE EXPERIENCE -->
+    <!-- ====================================== -->
+    <section id="experience" class="reveal">
+        <div class="section-header">
+            <span class="section-label"><span class="dot"></span> Live Experience</span>
+            <h2 class="section-title">The System Is Already Active</h2>
+            <p class="section-desc">Nothing is clicked. Nothing is initialized. The presence is already there — waiting, aware, ready.</p>
+        </div>
+        <div class="experience-flow">
+            <div class="experience-header">
+                <div class="exp-dots">
+                    <span class="exp-dot r"></span>
+                    <span class="exp-dot y"></span>
+                    <span class="exp-dot g"></span>
+                </div>
+                <span class="exp-title">AURA Presence Interface</span>
+                <div class="live-indicator">
+                    <div class="live-dot"></div>
+                    <span class="live-text">Live</span>
+                </div>
+            </div>
+            <div class="experience-body" id="experience-body">
+                <div class="exp-phase">
+                    <div class="exp-marker">01</div>
+                    <div class="exp-content">
+                        <h4>User Enters</h4>
+                        <p>The system is <strong>already active</strong>. Not waiting. Not loading. <strong>Present</strong>. The user uploads a face and voice sample.</p>
+                    </div>
+                </div>
+                <div class="exp-phase">
+                    <div class="exp-marker">02</div>
+                    <div class="exp-content">
+                        <h4>Blueprint Persona Created</h4>
+                        <p>AURA generates a structured digital identity. <strong>Not a replica</strong> — a minimal, responsive, persistent entity.</p>
+                        <div class="blueprint-code">
+<span class="code-line"><span class="comment">// Blueprint Persona — Structured Identity</span></span>
+<span class="code-line"><span class="key">identity</span>: <span class="val">"persistent_digital_entity"</span>,</span>
+<span class="code-line"><span class="key">voice_profile</span>: <span class="val">"user_synthesized"</span>,</span>
+<span class="code-line"><span class="key">visual_signature</span>: <span class="val">"minimal_responsive"</span>,</span>
+<span class="code-line"><span class="key">persistence</span>: <span class="val">"infinite"</span>,</span>
+<span class="code-line"><span class="key">state</span>: <span class="val">"active"</span></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="exp-phase">
+                    <div class="exp-marker">03</div>
+                    <div class="exp-content">
+                        <h4>Natural Interaction</h4>
+                        <p>The user speaks. The system <strong>detects language instantly</strong>, understands intent, and interprets emotional tone.</p>
+                        <div class="state-tags">
+                            <span class="state-tag tag-listen">&#x25CF; Listening</span>
+                            <span class="state-tag tag-think">&#x25CF; Thinking</span>
+                            <span class="state-tag tag-respond">&#x25CF; Responding</span>
+                        </div>
+                        <div class="waveform-container" id="waveform"></div>
+                    </div>
+                </div>
+                <div class="exp-phase">
+                    <div class="exp-marker">04</div>
+                    <div class="exp-content">
+                        <h4>Adaptive Response</h4>
+                        <p>It <strong>pauses</strong> — not artificially, but as genuine internal processing. Then responds with matching voice and adapted behavior. Memory carries forward.</p>
+                    </div>
+                </div>
+                <div class="exp-continuation">
+                    <h3>That interaction was not generated.</h3>
+                    <p>It was <strong>continued</strong>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================================== -->
+    <!-- SYSTEM ARCHITECTURE -->
+    <!-- ====================================== -->
+    <section id="architecture" class="reveal">
+        <div class="section-header">
+            <span class="section-label"><span class="dot"></span> System Design</span>
+            <h2 class="section-title">Four Engines of Presence</h2>
+            <p class="section-desc">AURA is built on a modular architecture where each engine serves a distinct function in creating persistent digital life.</p>
+        </div>
+        <div class="arch-grid">
+            <div class="arch-card tilt-card stagger-child">
+                <span class="arch-num">01</span>
+                <div class="arch-icon">&#x1F3AD;</div>
+                <h3>Identity Engine</h3>
+                <p>Transforms human visual and vocal input into persistent digital entities. Creates structured, adaptive identity blueprints.</p>
+                <div class="arch-features">
+                    <span>Face Analysis</span>
+                    <span>Voice Synthesis</span>
+                    <span>Persona Blueprint</span>
+                    <span>Identity Persistence</span>
+                </div>
+            </div>
+            <div class="arch-card tilt-card stagger-child">
+                <span class="arch-num">02</span>
+                <div class="arch-icon">&#x1F4BE;</div>
+                <h3>Memory Engine</h3>
+                <p>Stores, compresses, and retrieves contextual history across time. Enables true continuity, not just extended context windows.</p>
+                <div class="arch-features">
+                    <span>Context Storage</span>
+                    <span>Memory Compression</span>
+                    <span>Session Continuity</span>
+                    <span>Temporal Retrieval</span>
+                </div>
+            </div>
+            <div class="arch-card tilt-card stagger-child">
+                <span class="arch-num">03</span>
+                <div class="arch-icon">&#x1F3A8;</div>
+                <h3>Behavior Engine</h3>
+                <p>Adjusts tone, pacing, and response depth dynamically based on interaction patterns. The entity learns how to communicate with you.</p>
+                <div class="arch-features">
+                    <span>Tone Adaptation</span>
+                    <span>Emotional Reading</span>
+                    <span>Response Depth</span>
+                    <span>Pattern Learning</span>
+                </div>
+            </div>
+            <div class="arch-card tilt-card stagger-child">
+                <span class="arch-num">04</span>
+                <div class="arch-icon">&#x1F5A5;</div>
+                <h3>Interface Layer</h3>
+                <p>A living system representation. Not decorative — functional. Displays internal state, latency, and confidence in real-time.</p>
+                <div class="arch-features">
+                    <span>State Visualization</span>
+                    <span>Latency Display</span>
+                    <span>Confidence Metrics</span>
+                    <span>System Transparency</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================================== -->
+    <!-- WHY THIS MATTERS -->
+    <!-- ====================================== -->
+    <section id="matters" class="reveal">
+        <div class="section-header">
+            <span class="section-label"><span class="dot"></span> Why This Matters</span>
+            <h2 class="section-title">Humans Do Not Interact<br>With Intelligence</h2>
+            <p class="section-desc">They interact with <strong>presence</strong>. AURA creates that presence across every dimension of leadership.</p>
+        </div>
+        <div class="matters-grid">
+            <div class="matter-card tilt-card stagger-child">
+                <div class="matter-icon">&#x2699;</div>
+                <h4>Technology Leaders</h4>
+                <p>A new interface layer for AI systems. Persistent intelligence changes how we build and deploy.</p>
+            </div>
+            <div class="matter-card tilt-card stagger-child">
+                <div class="matter-icon">&#x1F4F1;</div>
+                <h4>Product Leaders</h4>
+                <p>Continuous user relationships, not sessions. Engagement depth increases by orders of magnitude.</p>
+            </div>
+            <div class="matter-card tilt-card stagger-child">
+                <div class="matter-icon">&#x1F3D7;</div>
+                <h4>Infrastructure Leaders</h4>
+                <p>Shift from stateless requests to stateful systems. New architectural paradigms emerge.</p>
+            </div>
+            <div class="matter-card tilt-card stagger-child">
+                <div class="matter-icon">&#x1F4C8;</div>
+                <h4>Economic Leaders</h4>
+                <p>Scalable digital labor and identity. New markets for persistent AI services and entities.</p>
+            </div>
+            <div class="matter-card tilt-card stagger-child">
+                <div class="matter-icon">&#x2696;</div>
+                <h4>Governance</h4>
+                <p>Controllable, persistent AI entities. Accountability and identity management at scale.</p>
+            </div>
+        </div>
+        <div class="matters-universal">
+            <p>
+                <span class="dim">Humans do not interact with intelligence.</span><br>
+                <span class="bright">They interact with presence.</span>
+            </p>
+        </div>
+    </section>
+
+    <!-- ====================================== -->
+    <!-- USE CASES -->
+    <!-- ====================================== -->
+    <section id="usecases" class="reveal">
+        <div class="section-header">
+            <span class="section-label"><span class="dot"></span> Use Cases</span>
+            <h2 class="section-title">Where Presence Changes Everything</h2>
+            <p class="section-desc">Persistent digital identity unlocks applications that stateless AI simply cannot support.</p>
+        </div>
+        <div class="usecases-grid">
+            <div class="usecase-card tilt-card stagger-child">
+                <div class="usecase-icon">&#x1F465;</div>
+                <h4>Personal AI Companions</h4>
+                <p>AI relationships with genuine continuity. The companion remembers your history, preferences, and emotional patterns across years.</p>
+            </div>
+            <div class="usecase-card tilt-card stagger-child">
+                <div class="usecase-icon">&#x1F504;</div>
+                <h4>Digital Twins</h4>
+                <p>Communication and delegation through persistent AI representations of real individuals. Identity that scales.</p>
+            </div>
+            <div class="usecase-card tilt-card stagger-child">
+                <div class="usecase-icon">&#x1F4DA;</div>
+                <h4>Adaptive Education</h4>
+                <p>Learning systems that remember student progress, struggle patterns, and optimal teaching styles over entire educational journeys.</p>
+            </div>
+            <div class="usecase-card tilt-card stagger-child">
+                <div class="usecase-icon">&#x1F3A7;</div>
+                <h4>Enterprise AI Agents</h4>
+                <p>Customer and internal interfaces that retain full interaction history. No repetitive explanations. True continuity.</p>
+            </div>
+            <div class="usecase-card tilt-card stagger-child">
+                <div class="usecase-icon">&#x1F3AC;</div>
+                <h4>Intelligent Interfaces</h4>
+                <p>AI personas that carry a creator's voice, values, and style across platforms, time, and scale.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================================== -->
+    <!-- WHY NOW -->
+    <!-- ====================================== -->
+    <section id="whynow" class="reveal">
+        <div class="section-header">
+            <span class="section-label"><span class="dot"></span> Why Now</span>
+            <h2 class="section-title">The Convergence</h2>
+            <p class="section-desc">Three critical capabilities have recently matured. The missing layer is presence.</p>
+        </div>
+        <div class="whynow-timeline" id="whynow-timeline">
+            <div class="whynow-item stagger-child">
+                <div class="whynow-dot">&#x1F441;</div>
+                <h4>Multimodal Maturity</h4>
+                <p>Vision, audio, and text processed together with stability and quality that enables rich sensory presence.</p>
+            </div>
+            <div class="whynow-item stagger-child">
+                <div class="whynow-dot">&#x26A1;</div>
+                <h4>Real-Time Processing</h4>
+                <p>Inference speed and efficiency have crossed the threshold for fluid, natural conversation without latency.</p>
+            </div>
+            <div class="whynow-item stagger-child">
+                <div class="whynow-dot">&#x1F3AF;</div>
+                <h4>Human-Like Demand</h4>
+                <p>Users now expect AI that feels natural. The market is ready for systems that exist, not just respond.</p>
+            </div>
+        </div>
+        <div class="whynow-missing">
+            <h3>The Missing Layer: Presence</h3>
+            <p>Multimodal AI, real-time processing, and natural interaction are infrastructure. AURA is the layer that gives them purpose — <strong>persistent digital existence</strong>.</p>
+        </div>
+    </section>
+
+    <!-- ====================================== -->
+    <!-- VISION -->
+    <!-- ====================================== -->
+    <section id="vision" class="reveal">
+        <div class="section-header">
+            <span class="section-label"><span class="dot"></span> Vision</span>
+            <h2 class="section-title">Beyond the Screen</h2>
+            <p class="section-desc">AURA is not the final product. It is the interface layer for future intelligence systems that persist across every domain.</p>
+        </div>
+        <div class="vision-grid">
+            <div class="vision-card tilt-card stagger-child">
+                <div class="vision-icon">&#x1F4F1;</div>
+                <h4>Devices</h4>
+                <p>Every screen becomes a window into a persistent entity. Your AI is always there, always aware, always you.</p>
+            </div>
+            <div class="vision-card tilt-card stagger-child">
+                <div class="vision-icon">&#x1F310;</div>
+                <h4>Platforms</h4>
+                <p>Native AI inhabitants across digital ecosystems. Entities that travel with identity and memory intact.</p>
+            </div>
+            <div class="vision-card tilt-card stagger-child">
+                <div class="vision-icon">&#x1F916;</div>
+                <h4>Robotics</h4>
+                <p>Physical embodiment of persistent AI. Robots that remember environments, people, and tasks across every encounter.</p>
+            </div>
+        </div>
+        <div class="vision-statement">
+            <p>
+                <span class="dim">AURA is not the product.</span><br>
+                <span class="bright">It is the interface layer for persistent intelligence.</span>
+            </p>
+        </div>
+    </section>
+
+    <!-- ====================================== -->
+    <!-- CLOSING -->
+    <!-- ====================================== -->
+    <section class="closing reveal" id="closing">
+        <h2>
+            AI That Responds Is a Tool.<br>
+            AI That Persists Becomes a <span class="gradient-text">System</span>.<br>
+            AI That Has Identity Becomes a <span class="gradient-text">Presence</span>.
+        </h2>
+        <p>AURA is the first step toward genuine digital presence — systems that do not just compute, but exist.</p>
+        <a href="#" class="closing-cta" id="cta-btn">
+            <span>Begin the Conversation</span>
+            <span>&#x2192;</span>
+        </a>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>AURA — Living Digital Presence AI | Global Leadership Presentation</p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // LOADING SCREEN
+        // ==========================================
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+            }, 2200);
+        });
+
+        // ==========================================
+        // CUSTOM CURSOR
+        // ==========================================
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorRing = document.getElementById('cursor-ring');
+        let mouseX = 0, mouseY = 0;
+        let ringX = 0, ringY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            cursorDot.style.transform = `translate(${mouseX - 4}px, ${mouseY - 4}px)`;
+        });
+
+        function animateCursor() {
+            ringX += (mouseX - ringX) * 0.15;
+            ringY += (mouseY - ringY) * 0.15;
+            cursorRing.style.transform = `translate(${ringX - 20}px, ${ringY - 20}px)`;
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        document.querySelectorAll('a, button, .closing-cta, .tilt-card, .presence-core, .presence-label, .state-tag, .arch-features span, .exp-dot').forEach(el => {
+            el.addEventListener('mouseenter', () => cursorRing.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursorRing.classList.remove('hover'));
+        });
+
+        // ==========================================
+        // PARTICLE SYSTEM
+        // ==========================================
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const PARTICLE_COUNT = 80;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.3;
+                this.vy = (Math.random() - 0.5) * 0.3;
+                this.radius = Math.random() * 1.5 + 0.5;
+                this.opacity = Math.random() * 0.3 + 0.05;
+                this.baseOpacity = this.opacity;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+
+                const dx = mouseX - this.x;
+                const dy = mouseY - this.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 150) {
+                    const force = (150 - dist) / 150;
+                    this.opacity = this.baseOpacity + force * 0.4;
+                    this.vx += (dx / dist) * force * 0.02;
+                    this.vy += (dy / dist) * force * 0.02;
+                } else {
+                    this.opacity += (this.baseOpacity - this.opacity) * 0.05;
+                }
+                const maxSpeed = 1.2;
+                const speed = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
+                if (speed > maxSpeed) {
+                    this.vx = (this.vx / speed) * maxSpeed;
+                    this.vy = (this.vy / speed) * maxSpeed;
+                }
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(0, 212, 255, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+            particles.push(new Particle());
+        }
+
+        function drawConnections() {
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(0, 212, 255, ${0.06 * (1 - dist / 120)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            drawConnections();
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ==========================================
+        // SCROLL PROGRESS BAR
+        // ==========================================
+        const scrollProgress = document.getElementById('scroll-progress');
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.pageYOffset;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const percent = (scrollTop / docHeight) * 100;
+            scrollProgress.style.width = percent + '%';
+        });
+
+        // ==========================================
+        // NAVBAR SCROLL EFFECT
+        // ==========================================
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 60) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // ==========================================
+        // SCROLL REVEAL with IntersectionObserver
+        // ==========================================
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.08, rootMargin: '0px 0px -50px 0px' });
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // ==========================================
+        // SMOOTH SCROLL FOR NAV LINKS
+        // ==========================================
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // ==========================================
+        // PARALLAX ORBS
+        // ==========================================
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            document.querySelectorAll('.bg-orb').forEach((orb, i) => {
+                const speed = 0.2 + (i * 0.1);
+                orb.style.transform = `translateY(${scrolled * speed}px)`;
+            });
+        });
+
+        // ==========================================
+        // 3D TILT EFFECT ON CARDS
+        // ==========================================
+        document.querySelectorAll('.tilt-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = (y - centerY) / centerY * -6;
+                const rotateY = (x - centerX) / centerX * 6;
+                card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(10px)`;
+                card.style.setProperty('--glow-x', x + 'px');
+                card.style.setProperty('--glow-y', y + 'px');
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+            });
+        });
+
+        // ==========================================
+        // ANIMATED COUNTERS
+        // ==========================================
+        const statsBar = document.getElementById('stats-bar');
+        let countersAnimated = false;
+        const statsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !countersAnimated) {
+                    countersAnimated = true;
+                    document.querySelectorAll('.stat-number').forEach(stat => {
+                        const target = parseInt(stat.dataset.target);
+                        const suffix = stat.dataset.suffix || '';
+                        const duration = 2000;
+                        const start = performance.now();
+                        function animate(now) {
+                            const elapsed = now - start;
+                            const progress = Math.min(elapsed / duration, 1);
+                            const eased = 1 - Math.pow(1 - progress, 3);
+                            const current = Math.round(target * eased);
+                            stat.textContent = current + suffix;
+                            if (progress < 1) requestAnimationFrame(animate);
+                        }
+                        requestAnimationFrame(animate);
+                    });
+                }
+            });
+        }, { threshold: 0.5 });
+        statsObserver.observe(statsBar);
+
+        // ==========================================
+        // EXPERIENCE PHASE ANIMATION
+        // ==========================================
+        const experienceBody = document.getElementById('experience-body');
+        const phaseObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const phases = entry.target.querySelectorAll('.exp-phase');
+                    phases.forEach((phase, i) => {
+                        setTimeout(() => {
+                            phase.classList.add('visible');
+                        }, i * 300);
+                    });
+                    // Animate code lines
+                    setTimeout(() => {
+                        document.querySelectorAll('.code-line').forEach((line, i) => {
+                            setTimeout(() => line.classList.add('typed'), i * 150);
+                        });
+                    }, 600);
+                }
+            });
+        }, { threshold: 0.2 });
+        phaseObserver.observe(experienceBody);
+
+        // ==========================================
+        // WAVEFORM VISUALIZER
+        // ==========================================
+        const waveformContainer = document.getElementById('waveform');
+        for (let i = 0; i < 30; i++) {
+            const bar = document.createElement('div');
+            bar.classList.add('wave-bar');
+            bar.style.animationDelay = `${Math.random() * 1.2}s`;
+            bar.style.animationDuration = `${0.8 + Math.random() * 0.8}s`;
+            waveformContainer.appendChild(bar);
+        }
+
+        // ==========================================
+        // WHY NOW TIMELINE ANIMATION
+        // ==========================================
+        const whynowTimeline = document.getElementById('whynow-timeline');
+        const timelineObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animated');
+                }
+            });
+        }, { threshold: 0.4 });
+        timelineObserver.observe(whynowTimeline);
+
+        // ==========================================
+        // ACTIVE NAV LINK TRACKING
+        // ==========================================
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-links a');
+        const sectionDots = document.querySelectorAll('.section-dot');
+
+        const navObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute('id');
+                    navLinks.forEach(link => {
+                        link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+                    });
+                    sectionDots.forEach(dot => {
+                        dot.classList.toggle('active', dot.dataset.section === id);
+                    });
+                }
+            });
+        }, { threshold: 0.3, rootMargin: '-100px 0px -100px 0px' });
+        sections.forEach(s => navObserver.observe(s));
+
+        // ==========================================
+        // SECTION DOTS NAVIGATION
+        // ==========================================
+        sectionDots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                const sectionId = dot.dataset.section;
+                const target = document.getElementById(sectionId);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // ==========================================
+        // MOBILE MENU
+        // ==========================================
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileNav = document.getElementById('mobile-nav');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenuBtn.classList.toggle('active');
+            mobileNav.classList.toggle('active');
+            document.body.style.overflow = mobileNav.classList.contains('active') ? 'hidden' : '';
+        });
+
+        mobileNav.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                mobileMenuBtn.classList.remove('active');
+                mobileNav.classList.remove('active');
+                document.body.style.overflow = '';
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // ==========================================
+        // KEYBOARD NAVIGATION
+        // ==========================================
+        const allSections = Array.from(document.querySelectorAll('section[id]'));
+        const keyboardHint = document.getElementById('keyboard-hint');
+        let currentSectionIndex = 0;
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                currentSectionIndex = Math.min(currentSectionIndex + 1, allSections.length - 1);
+                allSections[currentSectionIndex].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                e.preventDefault();
+                currentSectionIndex = Math.max(currentSectionIndex - 1, 0);
+                allSections[currentSectionIndex].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+
+        // Update current section index on scroll
+        window.addEventListener('scroll', () => {
+            allSections.forEach((section, i) => {
+                const rect = section.getBoundingClientRect();
+                if (rect.top >= -200 && rect.top <= 300) {
+                    currentSectionIndex = i;
+                }
+            });
+        });
+
+        // Hide keyboard hint after first scroll
+        let hintHidden = false;
+        window.addEventListener('scroll', () => {
+            if (!hintHidden && window.scrollY > 200) {
+                hintHidden = true;
+                keyboardHint.classList.add('hidden');
+            }
+        });
+
+        // ==========================================
+        // CTA RIPPLE EFFECT
+        // ==========================================
+        const ctaBtn = document.getElementById('cta-btn');
+        ctaBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const ripple = document.createElement('span');
+            ripple.classList.add('ripple');
+            const rect = this.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+            ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+            this.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        });
+
+        // ==========================================
+        // PRESENCE CORE INTERACTIVE MOUSE TRACKING
+        // ==========================================
+        const presenceCore = document.getElementById('presence-core');
+        const presenceContainer = document.querySelector('.presence-container');
+        if (presenceContainer) {
+            presenceContainer.addEventListener('mousemove', (e) => {
+                const rect = presenceContainer.getBoundingClientRect();
+                const x = ((e.clientX - rect.left) / rect.width - 0.5) * 20;
+                const y = ((e.clientY - rect.top) / rect.height - 0.5) * 20;
+                presenceCore.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+            });
+            presenceContainer.addEventListener('mouseleave', () => {
+                presenceCore.style.transform = 'translate(-50%, -50%)';
+            });
+        }
+    </script>
+
+</body>
+</html>
