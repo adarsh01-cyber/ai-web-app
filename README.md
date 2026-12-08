@@ -62,6 +62,10 @@ Configure keys in the backend's local environment. Leave unused keys blank and k
 
 The API entry point is [backend/main.py](backend/main.py). The UI workflows are in [frontend/app/components](frontend/app/components).
 
+## Development checks
+
+From `frontend`, run `npm run lint` and `npm run build`. For a local smoke check, start both services, check `GET /api/health`, then try the blueprint workflow with a non-sensitive sample image. Chat, transcription, and speech synthesis require an OpenAI key for live responses. Search requires a SerpAPI key for live results.
+
 ## Project status
 
-This prototype is configured for local development. Chat state is held in memory and resets on backend restart. Before public deployment, add access controls, request limits, production configuration, and automated tests. With OpenAI configured, the relevant chat text or voice audio is sent to the provider. Search queries are sent to SerpAPI when live search is used. No root license file is currently included.
+This prototype is configured for local development. The chat endpoint accepts recent conversation history from the client. The backend has no persistent chat storage. Before public deployment, add access controls, request limits, production configuration, and automated tests. With OpenAI configured, the relevant chat text or voice audio is sent to the provider. Search queries are sent to SerpAPI when live search is used. No root license file is currently included.
